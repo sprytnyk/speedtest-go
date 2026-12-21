@@ -5,200 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f8fafc" data-theme-color="light" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#020617" data-theme-color="dark" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" data-theme-color="light" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#151f32" data-theme-color="dark" media="(prefers-color-scheme: dark)" />
     <script src="{{ .BaseURL }}javascript/theme.js"></script>
     <link rel="icon" href="{{ .BaseURL }}images/favicon.svg" />
     <title data-i18n="stats.title">LibreSpeed statistics</title>
     <script type="text/javascript" src="{{ .BaseURL }}javascript/i18n.js"></script>
     <link rel="stylesheet" href="{{ .BaseURL }}theme.css" />
     <style>
-      :root {
-        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-      }
-
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-
-      * {
-        scrollbar-width: thin;
-        scrollbar-color: var(--border-strong) transparent;
-      }
-
-      ::selection {
-        background-color: var(--selection);
-      }
-
-      /* Inter is used only when it's installed on the visitor's computer */
-      body {
-        font-family: "Inter var", Inter, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
-          "Segoe UI Symbol", "Noto Color Emoji";
-        font-feature-settings: "cv11", "ss01";
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-        min-height: 100vh;
-        background:
-          radial-gradient(70rem 32rem at 50% -12rem, var(--glow), transparent 70%) no-repeat,
-          var(--bg);
-        color: var(--text);
-        line-height: 1.5;
-      }
-
-      /* a faint dot grid that fades out down the page */
-      body::before {
-        content: "";
-        position: fixed;
-        inset: 0;
-        z-index: -1;
-        pointer-events: none;
-        background: radial-gradient(var(--dots) 1px, transparent 1px) 0 0 / 22px 22px;
-        -webkit-mask-image: radial-gradient(ellipse 80% 50% at 50% 0, #000, transparent);
-        mask-image: radial-gradient(ellipse 80% 50% at 50% 0, #000, transparent);
-      }
-
-      a {
-        color: var(--link);
-        text-decoration: underline;
-        text-decoration-color: transparent;
-        text-underline-offset: 3px;
-        transition:
-          color 0.15s ease,
-          text-decoration-color 0.15s ease;
-      }
-
-      a:hover {
-        color: var(--link-hover);
-        text-decoration-color: currentColor;
-      }
-
-      :focus-visible {
-        outline: 2px solid var(--link);
-        outline-offset: 2px;
-      }
-
-      [hidden] {
-        display: none !important;
-      }
-
-      .page {
-        max-width: 80rem;
-        min-height: 100vh;
-        min-height: 100dvh;
-        margin: 0 auto;
-        --gutter: 1.5rem;
-        padding: 1rem var(--gutter) 1.5rem;
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-      }
-
       .content {
-        flex: 1;
         display: flex;
         flex-direction: column;
-        gap: 1rem;
-        min-width: 0;
+        gap: 16px;
       }
 
-      /* Top bar, as on the other pages */
-
-      /* sticky and see-through; it reaches the page edges past the page padding */
-      .topbar {
-        position: sticky;
-        top: 0;
-        z-index: 10;
+      .stats-heading {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 0.75rem 1rem;
-        margin: -1rem calc(-1 * var(--gutter)) 0;
-        padding: 0.75rem var(--gutter);
-        background-color: var(--header);
-        border-bottom: 1px solid var(--border);
-        -webkit-backdrop-filter: saturate(180%) blur(14px);
-        backdrop-filter: saturate(180%) blur(14px);
-      }
-
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 0.875rem;
-        min-width: 0;
-      }
-
-      .icon-box {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 2.75rem;
-        height: 2.75rem;
-        flex-shrink: 0;
-        background: linear-gradient(140deg, var(--accent-top), var(--accent-end));
-        border-radius: 0.875rem;
-        box-shadow:
-          0 6px 16px -4px var(--accent-glow),
-          inset 0 1px 0 rgba(255, 255, 255, 0.25);
-      }
-
-      .icon-box svg {
-        width: 1.375rem;
-        height: 1.375rem;
-        color: #fff;
-      }
-
-      /* the title fades into the accent */
-      h1 {
-        width: fit-content;
-        font-size: 1.5rem;
-        font-weight: 750;
-        letter-spacing: -0.03em;
-        line-height: 1.2;
-        background: linear-gradient(100deg, var(--text-strong) 35%, var(--title-end));
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-      }
-
-      .subtitle {
-        font-size: 0.875rem;
-        color: var(--text-muted);
+        gap: 12px;
       }
 
       .back {
         display: inline-flex;
         text-decoration: none;
         align-items: center;
-        gap: 0.375rem;
+        gap: 0.5rem;
         font-size: 0.875rem;
         font-weight: 500;
         white-space: nowrap;
-      }
-
-      .back svg {
-        width: 1rem;
-        height: 1rem;
-      }
-
-      /* Cards and controls */
-
-      .card {
-        background-color: var(--surface);
-        border-radius: 1.25rem;
-        box-shadow:
-          var(--highlight),
-          var(--shadow);
-        padding: 1.25rem 1.5rem;
-        border: 1px solid var(--border);
-        -webkit-backdrop-filter: blur(10px);
-        backdrop-filter: blur(10px);
-        transition: border-color 0.2s ease;
-        min-width: 0;
       }
 
       .card.narrow {
@@ -210,22 +46,6 @@
         gap: 1rem;
       }
 
-      .card-head {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.5rem 1.25rem;
-        margin-bottom: 0.75rem;
-      }
-
-      .card-title {
-        font-size: 1.125rem;
-        font-weight: 600;
-        color: var(--text-strong);
-        line-height: 1.3;
-      }
-
       .card-actions {
         display: flex;
         flex-wrap: wrap;
@@ -234,41 +54,35 @@
         min-width: 0;
       }
 
-      .card-note {
-        font-size: 0.8125rem;
-        color: var(--text-muted);
-      }
-
       label {
         display: block;
         font-size: 0.8125rem;
         font-weight: 500;
         color: var(--text-muted);
-        margin-bottom: 0.375rem;
+        margin-bottom: 0.25rem;
       }
 
       input {
         width: 100%;
         min-width: 0;
         font: inherit;
-        color: var(--text-strong);
-        background-color: var(--inset);
+        color: var(--text);
+        background-color: var(--panel);
         border: 1px solid var(--field-border);
-        border-radius: 0.625rem;
-        padding: 0.625rem 0.875rem;
-        transition:
-          border-color 0.15s ease,
-          box-shadow 0.15s ease;
+        border-radius: 8px;
+        padding: 0.5rem 0.75rem;
+      }
+
+      input:not([type="checkbox"]) {
+        min-height: 44px;
       }
 
       input:hover {
-        border-color: var(--field-hover);
+        border-color: var(--text-muted);
       }
 
       input:focus-visible {
-        outline: none;
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px var(--ring);
+        border-color: var(--link);
       }
 
       input[type="checkbox"]:focus-visible {
@@ -286,106 +100,18 @@
       }
 
       input::placeholder {
-        color: var(--text-subtle);
-      }
-
-      .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-        font: inherit;
-        font-weight: 600;
-        border-radius: 0.625rem;
-        border: 1px solid transparent;
-        padding: 0.625rem 1.25rem;
-        cursor: pointer;
-        white-space: nowrap;
-        text-decoration: none;
-        transition:
-          background-color 0.15s ease,
-          border-color 0.15s ease,
-          box-shadow 0.15s ease,
-          filter 0.15s ease,
-          transform 0.05s ease;
-      }
-
-      .btn svg {
-        width: 1.125rem;
-        height: 1.125rem;
-      }
-
-      .btn-primary {
-        background: var(--primary);
-        color: #fff;
-        box-shadow:
-          0 1px 2px rgba(15, 23, 42, 0.15),
-          0 4px 12px -4px var(--accent-glow),
-          inset 0 1px 0 rgba(255, 255, 255, 0.2);
-      }
-
-      .btn-primary:hover {
-        color: #fff;
-        filter: brightness(1.08);
-      }
-
-      .btn:active {
-        transform: translateY(1px);
-      }
-
-      .btn-secondary {
-        background-color: var(--raised);
-        border-color: var(--field-border);
-        color: var(--text);
-        box-shadow:
-          0 1px 2px rgba(0, 0, 0, 0.2),
-          var(--highlight);
-      }
-
-      .btn-secondary:hover {
-        background-color: var(--raised-hover);
-        color: var(--text);
+        color: var(--text-muted);
       }
 
       .btn-danger {
-        background-color: rgba(244, 63, 94, 0.1);
-        border-color: rgba(244, 63, 94, 0.4);
+        background-color: var(--panel);
+        border-color: var(--border);
         color: var(--bad);
       }
 
       .btn-danger:hover {
-        background-color: rgba(244, 63, 94, 0.2);
-        border-color: rgba(244, 63, 94, 0.6);
-      }
-
-      .btn-danger-solid {
-        background: linear-gradient(180deg, var(--stop-top), var(--stop));
-        color: #fff;
-        box-shadow:
-          0 1px 2px rgba(15, 23, 42, 0.15),
-          0 4px 12px -4px var(--stop-glow),
-          inset 0 1px 0 rgba(255, 255, 255, 0.2);
-      }
-
-      .btn-danger-solid:hover {
-        color: #fff;
-        filter: brightness(1.08);
-      }
-
-      .btn:disabled {
-        opacity: 0.5;
-        pointer-events: none;
-      }
-
-      .btn-small {
-        font-size: 0.875rem;
-        padding: 0.375rem 0.75rem;
-        border-radius: 0.625rem;
-      }
-
-      .btn-small svg {
-        width: 1rem;
-        height: 1rem;
+        background-color: var(--bad-bg);
+        border-color: var(--bad);
       }
 
       .btn-block {
@@ -396,71 +122,10 @@
         margin-top: 1rem;
       }
 
-      /* Status boxes */
-
-      .verdict {
-        display: flex;
-        align-items: flex-start;
-        gap: 0.75rem;
-        padding: 0.75rem 1rem;
-        border-radius: 0.875rem;
-        border: 1px solid;
-      }
-
-      .verdict svg {
-        width: 1.375rem;
-        height: 1.375rem;
-        flex-shrink: 0;
-        margin-top: 0.0625rem;
-      }
-
-      .verdict-title {
-        font-weight: 600;
-      }
-
-      .verdict-text {
-        font-size: 0.8125rem;
-        color: var(--text-soft);
-        overflow-wrap: anywhere;
-      }
-
       .verdict code {
         font-family: var(--mono);
         font-size: 0.75rem;
-        color: var(--text-strong);
-      }
-
-      .verdict.idle {
-        background-color: var(--raised);
-        border-color: var(--border);
-      }
-
-      .verdict.idle svg {
-        color: var(--text-muted);
-      }
-
-      .verdict.idle .verdict-title {
-        color: var(--text-strong);
-      }
-
-      .verdict.ok {
-        background-color: rgba(16, 185, 129, 0.1);
-        border-color: rgba(16, 185, 129, 0.4);
-      }
-
-      .verdict.ok svg,
-      .verdict.ok .verdict-title {
-        color: var(--ok);
-      }
-
-      .verdict.bad {
-        background-color: rgba(244, 63, 94, 0.1);
-        border-color: rgba(244, 63, 94, 0.4);
-      }
-
-      .verdict.bad svg,
-      .verdict.bad .verdict-title {
-        color: var(--bad);
+        color: var(--text);
       }
 
       /* Search */
@@ -506,6 +171,7 @@
         display: grid;
         gap: 0.25rem;
         flex: 1 1 9rem;
+        margin: 0;
       }
       .filter-fields input {
         min-width: 0;
@@ -513,7 +179,7 @@
       }
 
       .toolbar .back {
-        padding-bottom: 0.625rem;
+        padding-bottom: 0.75rem;
       }
 
       /* List of tests */
@@ -552,7 +218,7 @@
       }
 
       th .unit {
-        color: var(--text-subtle);
+        color: var(--text-muted);
         margin-left: 0.25rem;
       }
 
@@ -560,8 +226,8 @@
         display: inline-block;
         width: 0.5rem;
         height: 0.5rem;
-        border-radius: 9999px;
-        margin-right: 0.375rem;
+        border-radius: 50%;
+        margin-right: 0.5rem;
         vertical-align: 0.0625rem;
       }
 
@@ -578,8 +244,8 @@
       }
 
       td {
-        padding: 0.625rem 0.5rem;
-        border-bottom: 1px solid var(--line);
+        padding: 0.75rem 0.5rem;
+        border-bottom: 1px solid var(--border);
         vertical-align: middle;
       }
 
@@ -588,7 +254,7 @@
       }
 
       tbody tr:hover {
-        background-color: var(--raised);
+        background-color: var(--bg);
       }
 
       tbody tr:last-child td {
@@ -602,7 +268,11 @@
       }
 
       tbody tr.selected {
-        background-color: var(--raised);
+        background-color: var(--hover);
+      }
+
+      tbody tr.selected td:first-child {
+        box-shadow: inset 3px 0 var(--link);
       }
 
       th.num,
@@ -620,19 +290,28 @@
       }
 
       td.num {
-        color: var(--text-strong);
+        color: var(--text);
         font-weight: 500;
         white-space: nowrap;
       }
 
       td.time {
         white-space: nowrap;
-        color: var(--text-soft);
+        color: var(--text);
       }
 
       td.id a {
         font-family: var(--mono);
         font-size: 0.8125rem;
+        overflow-wrap: anywhere;
+        color: var(--text-muted);
+        text-decoration: none;
+      }
+
+      td.id a:hover,
+      td.id a:focus-visible {
+        color: var(--link);
+        text-decoration: underline;
       }
 
       td.isp {
@@ -655,105 +334,24 @@
       /* One test */
 
       .stats {
-        display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.75rem;
-      }
-
-      .stat {
-        background-color: var(--raised);
-        border-radius: 0.75rem;
-        padding: 0.875rem 1rem;
-        min-width: 0;
-        transition: background-color 0.15s ease;
-      }
-
-      .stat:hover {
-        background-color: var(--raised-hover);
-      }
-
-      .stat-head {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        margin-bottom: 0.25rem;
-      }
-
-      .stat-icon {
-        width: 1.75rem;
-        height: 1.75rem;
-        border-radius: 0.5rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-      }
-
-      /* a thin ring in the icon's own color */
-      .stat-icon {
-        box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
-      }
-
-      .stat-icon svg {
-        width: 1rem;
-        height: 1rem;
-      }
-
-      .stat-icon.blue {
-        background-color: rgba(59, 130, 246, 0.2);
-        color: var(--link);
-      }
-
-      .stat-icon.amber {
-        background-color: rgba(245, 158, 11, 0.2);
-        color: var(--amber);
-      }
-
-      .stat-icon.purple {
-        background-color: rgba(139, 92, 246, 0.2);
-        color: var(--purple);
-      }
-
-      .stat-icon.green {
-        background-color: rgba(16, 185, 129, 0.2);
-        color: var(--green);
-      }
-
-      .stat-label {
-        font-size: 0.8125rem;
-        font-weight: 500;
-        color: var(--text-muted);
-        line-height: 1.25;
-        overflow-wrap: anywhere;
       }
 
       .stat-value {
         font-size: 1.75rem;
-        font-weight: 700;
-        color: var(--text-strong);
-        line-height: 1.2;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-      }
-
-      .stat-unit {
-        font-size: 0.8125rem;
-        font-weight: 500;
-        color: var(--text-muted);
-        margin-left: 0.25rem;
       }
 
       .test-id {
         font-family: var(--mono);
         font-size: 0.8125rem;
-        color: var(--text-soft);
+        color: var(--text);
         overflow-wrap: anywhere;
       }
 
       .detail-grid {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 1rem 1.25rem;
+        gap: 1rem;
         align-items: start;
       }
 
@@ -768,8 +366,8 @@
         display: grid;
         grid-template-columns: 9.5rem minmax(0, 1fr);
         gap: 0.25rem 1rem;
-        padding: 0.625rem 0;
-        border-top: 1px solid var(--line);
+        padding: 0.75rem 0;
+        border-top: 1px solid var(--border);
       }
 
       .fields > div:first-child {
@@ -789,17 +387,18 @@
       }
 
       .fields dd {
-        color: var(--text-strong);
+        font-variant-numeric: tabular-nums;
+        color: var(--text);
         overflow-wrap: anywhere;
       }
 
       .fields dd.soft {
-        color: var(--text-soft);
+        color: var(--text);
         font-size: 0.875rem;
       }
 
       .fields .latency-detail {
-        color: var(--text-soft);
+        color: var(--text);
         font-size: 0.875rem;
       }
 
@@ -830,7 +429,7 @@
         grid-template-columns: 4.5rem minmax(0, 1fr);
         gap: 0.75rem;
         padding: 0.5rem 0;
-        border-top: 1px solid var(--line);
+        border-top: 1px solid var(--border);
       }
 
       .timeline li:first-child {
@@ -845,12 +444,12 @@
       }
 
       .timeline .event {
-        color: var(--text-soft);
+        color: var(--text);
         overflow-wrap: anywhere;
       }
 
       details {
-        margin-top: 0.875rem;
+        margin-top: 1rem;
       }
 
       summary {
@@ -862,54 +461,27 @@
       }
 
       summary:hover {
-        color: var(--link-hover);
+        text-decoration: underline;
       }
 
       pre {
-        margin-top: 0.625rem;
-        padding: 0.75rem 0.875rem;
-        background-color: var(--inset);
+        margin-top: 0.75rem;
+        padding: 0.75rem 1rem;
+        background-color: var(--bg);
         border: 1px solid var(--border);
-        border-radius: 0.625rem;
+        border-radius: 8px;
         font-family: var(--mono);
         font-size: 0.75rem;
-        color: var(--text-soft);
+        color: var(--text);
         white-space: pre-wrap;
         overflow-wrap: anywhere;
         max-height: 24rem;
         overflow-y: auto;
       }
 
-      /* Confirmation dialog, styled like the dialogs of the speed test page */
-
       dialog {
-        margin: auto;
         width: min(28rem, calc(100vw - 2rem));
-        background-color: var(--solid);
-        color: var(--text);
-        border: 1px solid var(--border);
-        border-radius: 1.375rem;
         padding: 0;
-        box-shadow:
-          var(--dialog-shadow),
-          var(--highlight);
-      }
-
-      dialog[open] {
-        animation: pop 0.2s var(--ease-out);
-      }
-
-      @keyframes pop {
-        from {
-          opacity: 0;
-          transform: translateY(6px) scale(0.98);
-        }
-      }
-
-      dialog::backdrop {
-        background-color: var(--backdrop);
-        -webkit-backdrop-filter: blur(4px);
-        backdrop-filter: blur(4px);
       }
 
       .dialog-body {
@@ -930,75 +502,20 @@
         height: 2.5rem;
         flex-shrink: 0;
         border-radius: 0.75rem;
-        background-color: rgba(244, 63, 94, 0.15);
+        background-color: var(--bad-bg);
         color: var(--bad);
-      }
-
-      .dialog-icon svg {
-        width: 1.25rem;
-        height: 1.25rem;
       }
 
       .dialog-message .card-note {
         margin-top: 0.25rem;
         font-size: 0.875rem;
-        color: var(--text-soft);
+        color: var(--text);
       }
 
       .dialog-actions {
         display: flex;
         justify-content: flex-end;
         gap: 0.75rem;
-      }
-
-      .footer {
-        font-size: 0.8125rem;
-        color: var(--text-muted);
-      }
-
-      .footer a {
-        color: var(--text-muted);
-      }
-
-      .footer a:hover {
-        color: var(--text-strong);
-      }
-
-      .card:hover {
-        border-color: var(--border-strong);
-      }
-
-      @keyframes fade-in {
-        from {
-          opacity: 0;
-          transform: translateY(8px);
-        }
-      }
-
-      /* cards fade in one after another */
-      .animate-fade-in {
-        animation: fade-in 0.5s var(--ease-out) both;
-      }
-
-      .content > .animate-fade-in:nth-child(2) {
-        animation-delay: 0.05s;
-      }
-
-      .detail-grid > div > .animate-fade-in:nth-child(2) {
-        animation-delay: 0.1s;
-      }
-
-      .detail-grid > div > .animate-fade-in:nth-child(3) {
-        animation-delay: 0.15s;
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        *,
-        *::before,
-        *::after {
-          animation: none !important;
-          transition: none !important;
-        }
       }
 
       @media screen and (max-width: 1100px) {
@@ -1018,13 +535,7 @@
       }
 
       /* the table becomes a card per test */
-      @media screen and (max-width: 760px) {
-        .page {
-          --gutter: 1rem;
-        }
-        .footer {
-          text-align: center;
-        }
+      @media screen and (max-width: 900px) {
         .table-wrap {
           margin: 0;
         }
@@ -1040,20 +551,23 @@
           display: grid;
           grid-template-columns: repeat(4, minmax(0, 1fr));
           gap: 0.5rem 0.75rem;
-          padding: 0.75rem 0.875rem;
-          margin-top: 0.625rem;
-          background-color: var(--raised);
+          padding: 0.75rem 1rem;
+          margin-top: 0.75rem;
+          background-color: var(--bg);
           border: 1px solid var(--border);
-          border-radius: 0.875rem;
+          border-radius: 8px;
         }
         tbody tr:first-child {
           margin-top: 0;
         }
         tbody tr:hover {
-          background-color: var(--raised-hover);
+          background-color: var(--hover);
         }
         tbody tr.selected {
-          box-shadow: inset 0 0 0 1px var(--accent);
+          border-color: var(--link);
+        }
+        tbody tr.selected td:first-child {
+          box-shadow: none;
         }
         td {
           display: block;
@@ -1070,7 +584,7 @@
         td.time {
           grid-column: 1 / -1;
           padding-right: 1.75rem;
-          color: var(--text-strong);
+          color: var(--text);
           font-weight: 500;
         }
         td.time a {
@@ -1078,7 +592,7 @@
         }
         td.id {
           grid-column: 1 / -1;
-          margin-top: -0.375rem;
+          margin-top: -0.25rem;
         }
         td.num {
           text-align: left;
@@ -1086,12 +600,11 @@
         td.num::before {
           content: attr(data-label);
           display: block;
-          font-size: 0.6875rem;
+          font-size: 0.75rem;
           font-weight: 500;
           color: var(--text-muted);
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
+          white-space: normal;
+          overflow-wrap: anywhere;
         }
         td.isp,
         td.ip {
@@ -1101,7 +614,7 @@
         }
         td.ip {
           display: block;
-          margin-top: -0.375rem;
+          margin-top: -0.25rem;
         }
         .stats {
           grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1109,15 +622,6 @@
       }
 
       @media screen and (max-width: 640px) {
-        .topbar {
-          position: static;
-        }
-        /* the blur costs phones work on every chart redraw and barely shows there */
-        .card {
-          padding: 1rem 1.125rem;
-          -webkit-backdrop-filter: none;
-          backdrop-filter: none;
-        }
         .card.narrow {
           margin-top: 1rem;
         }
@@ -1150,93 +654,61 @@
           flex-direction: column;
         }
       }
-
-      @media screen and (max-width: 400px) {
-        .page {
-          --gutter: 0.75rem;
-        }
-        .topbar-actions {
-          order: -1;
-          flex-basis: 100%;
-          justify-content: space-between;
-        }
-        .icon-box {
-          width: 2.25rem;
-          height: 2.25rem;
-          border-radius: 0.75rem;
-        }
-        .icon-box svg {
-          width: 1.125rem;
-          height: 1.125rem;
-        }
-        h1 {
-          font-size: 1.25rem;
-        }
-        .card {
-          padding: 1rem;
-        }
-      }
     </style>
   </head>
   <body>
-    <div class="page">
-      <header class="topbar">
-        <div class="brand">
-          <div class="icon-box" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 3v16a2 2 0 0 0 2 2h16"></path>
-              <path d="M18 17V9"></path>
-              <path d="M13 17V5"></path>
-              <path d="M8 17v-3"></path>
-            </svg>
-          </div>
-          <div>
-            <h1 data-i18n="stats.heading">Statistics</h1>
-            <p class="subtitle" data-i18n="stats.subtitle">Results of the speed tests run on this server.</p>
-          </div>
+    <header class="topbar">
+      <a class="brand" href="{{ .BaseURL }}">
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m12 14 4-4"></path>
+          <path d="M3.34 19a10 10 0 1 1 17.32 0"></path>
+        </svg>
+        LibreSpeed
+      </a>
+      <nav class="test-nav">
+        <a href="{{ .BaseURL }}" data-i18n="nav.speed">Speed test</a>
+        <a href="{{ .BaseURL }}stability/" data-i18n="nav.stability">Stability test</a>
+      </nav>
+      <div class="header-preferences">
+        <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label" hidden>
+          <button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English" title="English">ENG</button>
+          <button type="button" data-lang="uk" lang="uk" aria-pressed="false" aria-label="Українська" title="Українська">УКР</button>
         </div>
-        <div class="topbar-actions">
-          <a class="back" href="{{ .BaseURL }}">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="m12 19-7-7 7-7"></path>
-              <path d="M19 12H5"></path>
-            </svg>
-            LibreSpeed
-          </a>
-          {{- if .LoggedIn }}
-          <form action="{{ .BaseURL }}stats/" method="get">
-            <input type="hidden" name="op" value="logout" />
-            <button type="submit" class="btn btn-secondary btn-small">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                <polyline points="16 17 21 12 16 7"></polyline>
-                <line x1="21" x2="9" y1="12" y2="12"></line>
-              </svg>
-              <span data-i18n="stats.signOut">Sign out</span>
-            </button>
-          </form>
-          {{- end }}
-          <div class="header-preferences">
-            <div class="lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label" hidden>
-              <button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English" title="English">EN</button>
-              <button type="button" data-lang="uk" lang="uk" aria-pressed="false" aria-label="Українська" title="Українська">УК</button>
-            </div>
-            <button type="button" class="theme-toggle" hidden>
-              <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="4"></circle>
-                <path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
-              </svg>
-              <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path>
-              </svg>
-            </button>
-          </div>
-        </div>
-      </header>
+        <button type="button" class="theme-toggle" hidden>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+          </svg>
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
 
-      <main class="content">
+    <main class="page">
+      <div class="stats-heading">
+        <div>
+          <h1 data-i18n="stats.heading">Statistics</h1>
+          <p class="card-note" data-i18n="stats.subtitle">Speed tests on this server</p>
+        </div>
+        {{- if .LoggedIn }}
+        <form action="{{ .BaseURL }}stats/" method="get">
+          <input type="hidden" name="op" value="logout" />
+          <button type="submit" class="btn btn-secondary btn-small">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" x2="9" y1="12" y2="12"></line>
+            </svg>
+            <span data-i18n="stats.signOut">Sign out</span>
+          </button>
+        </form>
+        {{- end }}
+      </div>
+      <div class="content">
         {{- if .Disabled }}
-        <section class="card narrow animate-fade-in">
+        <section class="card narrow">
           <div class="verdict idle" role="status">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="10"></circle>
@@ -1250,7 +722,7 @@
           </div>
         </section>
         {{- else if .NoPassword }}
-        <section class="card narrow animate-fade-in">
+        <section class="card narrow">
           <div class="verdict idle" role="status">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
@@ -1263,10 +735,10 @@
           </div>
         </section>
         {{- else if not .LoggedIn }}
-        <section class="card narrow animate-fade-in" aria-labelledby="login-title">
+        <section class="card narrow" aria-labelledby="login-title">
           <div>
             <h2 class="card-title" id="login-title" data-i18n="stats.signIn">Sign in</h2>
-            <p class="card-note" data-i18n="stats.signInNote">Enter the statistics password to see the results.</p>
+            <p class="card-note" data-i18n="stats.signInNote">Enter the statistics password to see results</p>
           </div>
           {{- if .LoginFailed }}
           <div class="verdict bad" role="alert">
@@ -1288,11 +760,11 @@
           </form>
         </section>
         {{- else }}
-        <section class="card toolbar animate-fade-in">
+        <section class="card toolbar">
           <form class="search" action="{{ .BaseURL }}stats/" method="get" role="search">
             <label for="id" data-i18n="stats.search">Find a test by its ID or IP address</label>
             <div class="search-row">
-              <input type="text" id="id" name="id" value="{{ .Query }}" placeholder="Test ID" data-i18n-attr="placeholder:stats.idPlaceholder" autocomplete="off" autocapitalize="off" spellcheck="false" required />
+              <input type="text" id="id" name="id" value="{{ .Query }}" placeholder="Test ID or IP address" data-i18n-attr="placeholder:stats.idPlaceholder" autocomplete="off" autocapitalize="off" spellcheck="false" required />
               <button type="submit" class="btn btn-primary" data-i18n="stats.find">Find</button>
             </div>
           </form>
@@ -1320,7 +792,7 @@
         </section>
 
         {{- if .Deleted }}
-        <div class="verdict ok animate-fade-in" role="status">
+        <div class="verdict ok" role="status">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10"></circle>
             <path d="m9 12 2 2 4-4"></path>
@@ -1371,7 +843,7 @@
         </div>
         {{- else if .Single }}
         {{- range .Data }}
-        <section class="card animate-fade-in" aria-labelledby="result-title">
+        <section class="card" aria-labelledby="result-title">
           <div class="card-head">
             <div>
               <h2 class="card-title" id="result-title" data-i18n="stats.result">Test result</h2>
@@ -1398,7 +870,7 @@
           <div class="stats">
             <div class="stat">
               <div class="stat-head">
-                <div class="stat-icon blue" aria-hidden="true">
+                <div class="stat-icon" aria-hidden="true">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 5v14"></path>
                     <path d="m19 12-7 7-7-7"></path>
@@ -1410,7 +882,7 @@
             </div>
             <div class="stat">
               <div class="stat-head">
-                <div class="stat-icon amber" aria-hidden="true">
+                <div class="stat-icon" aria-hidden="true">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="m5 12 7-7 7 7"></path>
                     <path d="M12 19V5"></path>
@@ -1422,7 +894,7 @@
             </div>
             <div class="stat">
               <div class="stat-head">
-                <div class="stat-icon purple" aria-hidden="true">
+                <div class="stat-icon" aria-hidden="true">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
                   </svg>
@@ -1437,7 +909,7 @@
             </div>
             <div class="stat">
               <div class="stat-head">
-                <div class="stat-icon green" aria-hidden="true">
+                <div class="stat-icon" aria-hidden="true">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
                     <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
@@ -1457,7 +929,7 @@
 
         <div class="detail-grid">
           <div>
-            <section class="card animate-fade-in" aria-labelledby="client-title">
+            <section class="card" aria-labelledby="client-title">
               <div class="card-head">
                 <h2 class="card-title" id="client-title" data-i18n="stats.client">Connection</h2>
               </div>
@@ -1503,7 +975,7 @@
             </section>
 
             {{- if .Latency }}
-            <section class="card animate-fade-in" aria-labelledby="latency-title">
+            <section class="card" aria-labelledby="latency-title">
               <div class="card-head">
                 <h2 class="card-title" id="latency-title" data-i18n="stats.latency">Latency</h2>
                 <p class="card-note" data-i18n="stats.latencyNote">Average while idle, downloading and uploading</p>
@@ -1525,7 +997,7 @@
             {{- end }}
 
             {{- if or .Extra .ExtraText }}
-            <section class="card animate-fade-in" aria-labelledby="extra-title">
+            <section class="card" aria-labelledby="extra-title">
               <div class="card-head">
                 <h2 class="card-title" id="extra-title" data-i18n="stats.extra">Extra data</h2>
               </div>
@@ -1548,7 +1020,7 @@
           </div>
 
           <div>
-            <section class="card animate-fade-in" aria-labelledby="image-title">
+            <section class="card" aria-labelledby="image-title">
               <div class="card-head">
                 <h2 class="card-title" id="image-title" data-i18n="stats.image">Result image</h2>
                 <a class="back" href="{{ $.BaseURL }}results/?id={{ .UUID }}" target="_blank" rel="noopener" data-result-image="href">
@@ -1565,7 +1037,7 @@
               </a>
             </section>
 
-            <section class="card animate-fade-in" aria-labelledby="log-title">
+            <section class="card" aria-labelledby="log-title">
               <div class="card-head">
                 <h2 class="card-title" id="log-title" data-i18n="stats.log">Test log</h2>
                 <p class="card-note" data-i18n="stats.logNote">Seconds from the start of the test</p>
@@ -1588,7 +1060,7 @@
         </div>
         {{- end }}
         {{- else }}
-        <section class="card animate-fade-in" aria-labelledby="list-title">
+        <section class="card" aria-labelledby="list-title">
           <div class="card-head">
             <div>
               <h2 class="card-title" id="list-title" data-i18n="stats.latest">Latest tests</h2>
@@ -1681,12 +1153,12 @@
         </section>
         {{- end }}
         {{- end }}
-      </main>
+      </div>
+    </main>
 
-      <footer class="footer">
-        <p><a href="{{ .BaseURL }}">LibreSpeed</a> · <a href="{{ .BaseURL }}stability/" data-i18n="nav.stability">Stability test</a> · <a href="https://github.com/sprytnyk/speedtest-go" data-i18n="footer.source">Source code</a><span title="speedtest-go version" data-i18n-attr="title:footer.version"> · {{ if .ReleaseURL }}<a href="{{ .ReleaseURL }}">{{ .Version }}</a>{{ else }}{{ .Version }}{{ end }}</span></p>
-      </footer>
-    </div>
+    <footer class="footer">
+      <p><a href="https://github.com/sprytnyk/speedtest-go" data-i18n="footer.source">Source code</a><span title="speedtest-go version" data-i18n-attr="title:footer.version"> · {{ if .ReleaseURL }}<a href="{{ .ReleaseURL }}">{{ .Version }}</a>{{ else }}{{ .Version }}{{ end }}</span></p>
+    </footer>
 
     {{- if .LoggedIn }}
     <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-text">

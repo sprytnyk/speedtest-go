@@ -544,7 +544,7 @@ function renderControls(buttonTexts) {
   else if (data) progress = (Number(data.dlProgress) + Number(data.ulProgress) + Number(data.pingProgress)) / 3;
   const pct = Math.round(Math.min(1, Math.max(0, progress)) * 100);
   const progressBar = $("progress-bar");
-  progressBar.style.width = pct + "%";
+  progressBar.style.transform = `scaleX(${pct / 100})`;
   progressBar.dataset.phase = testState.progressPhase;
   $("progress-track").setAttribute("aria-valuenow", pct);
   $("progress-percent").textContent = pct + "%";
@@ -603,7 +603,7 @@ function renderStatus() {
 function speedSummary(data) {
   const summary = document.createDocumentFragment();
   const idle = formatNumber(idleLatency(data));
-  if (idle !== "--") appendSummaryLine(summary, "index.idleLatency", idle + "\u00a0" + I18N.t("unit.ms") + ".");
+  if (idle !== "--") appendSummaryLine(summary, "index.idleLatency", idle + "\u00a0" + I18N.t("unit.ms"));
 
   const transfers = [
     ["index.download", data.dlStatus, testState.loaded.download?.avg],
@@ -640,8 +640,8 @@ function renderResults() {
   setRange("jitter-range", data.jitterLow, data.jitterHigh);
   setLoaded("download-latency", "download");
   setLoaded("upload-latency", "upload");
-  $("download-progress").style.width = Math.round((Number(data.dlProgress) || 0) * 100) + "%";
-  $("upload-progress").style.width = Math.round((Number(data.ulProgress) || 0) * 100) + "%";
+  $("download-progress").style.transform = `scaleX(${Number(data.dlProgress) || 0})`;
+  $("upload-progress").style.transform = `scaleX(${Number(data.ulProgress) || 0})`;
 
   const clientIp = $("client-ip");
   clientIp.textContent = data.clientIp || I18N.t("index.connectionEmpty");
@@ -703,7 +703,7 @@ function drawChart() {
   }
   ctx.setTransform(dp, 0, 0, dp, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  ctx.font = "11px ui-sans-serif, system-ui, sans-serif";
+  ctx.font = "12px ui-monospace, monospace";
   ctx.lineWidth = 1;
 
   const samples = testState.samples;
