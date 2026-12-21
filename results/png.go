@@ -43,41 +43,31 @@ const (
 	smallTileGap = 6 // least room between a small tile's label and its value
 )
 
-type metricColor struct{ series, icon color.NRGBA }
-
 type resultPalette struct {
-	background, glow, dots, card, border, inset, text, muted color.NRGBA
-	download, upload, ping, jitter                           metricColor
+	background, card, border, text, muted, accent color.NRGBA
+	download, upload                              color.NRGBA
 }
 
 var (
 	lightResultPalette = resultPalette{
-		background: rgb(0xf8fafc),
-		glow:       withAlpha(rgb(0x2563eb), 0x27),
-		dots:       withAlpha(rgb(0x0f172a), 0x2a),
-		card:       withAlpha(rgb(0xffffff), 0xdb),
-		border:     withAlpha(rgb(0x0f172a), 0x17),
-		inset:      rgb(0xe2e8f0),
-		text:       rgb(0x020617),
-		muted:      rgb(0x64748b),
-		download:   metricColor{rgb(0x2563eb), rgb(0x2563eb)},
-		upload:     metricColor{rgb(0xb45309), rgb(0xb45309)},
-		ping:       metricColor{rgb(0x8b5cf6), rgb(0x7c3aed)},
-		jitter:     metricColor{rgb(0x10b981), rgb(0x047857)},
+		background: rgb(0xf4f6fa),
+		card:       rgb(0xffffff),
+		border:     rgb(0xdce3ed),
+		text:       rgb(0x111d34),
+		muted:      rgb(0x4a5b74),
+		accent:     rgb(0x1d4ed8),
+		download:   rgb(0x1d4ed8),
+		upload:     rgb(0xb45309),
 	}
 	darkResultPalette = resultPalette{
-		background: rgb(0x020617),
-		glow:       withAlpha(rgb(0x3b82f6), 0x38),
-		dots:       withAlpha(rgb(0x94a3b8), 0x36),
-		card:       withAlpha(rgb(0x0f172a), 0xdb),
-		border:     withAlpha(rgb(0x94a3b8), 0x2b),
-		inset:      rgb(0x1e293b),
-		text:       rgb(0xf8fafc),
-		muted:      rgb(0x94a3b8),
-		download:   metricColor{rgb(0x3b82f6), rgb(0x60a5fa)},
-		upload:     metricColor{rgb(0xf59e0b), rgb(0xfbbf24)},
-		ping:       metricColor{rgb(0x8b5cf6), rgb(0xa78bfa)},
-		jitter:     metricColor{rgb(0x10b981), rgb(0x34d399)},
+		background: rgb(0x111722),
+		card:       rgb(0x151f32),
+		border:     rgb(0x303f55),
+		text:       rgb(0xf1f5fd),
+		muted:      rgb(0xb6c4da),
+		accent:     rgb(0x3364e2),
+		download:   rgb(0x8cb4ff),
+		upload:     rgb(0xfbbf24),
 	}
 )
 
@@ -197,14 +187,10 @@ func renderResult(record *schema.TelemetryData, isp string, text imageText, pale
 	palette.paintBackground(img)
 
 	box := image.Rect(padding, padding, padding+44, padding+44)
-	clip := roundRect(box, 12)
-	paint(img, box, rgb(0x1d4ed8), clip)
-	paint(img, box, rgb(0x3b82f6), func(x, y float64) float64 {
-		return clip(x, y) * (1 - (y/imageScale-float64(box.Min.Y))/float64(box.Dy()))
-	})
+	paint(img, box, palette.accent, roundRect(box, 10))
 	drawIcon(img, box, 24, iconGauge, rgb(0xffffff))
-	drawText(img, titleFace, palette.text, box.Max.X+14, padding+20, "LibreSpeed")
-	drawText(img, subtitleFace, palette.muted, box.Max.X+14, padding+39, text.subtitle)
+	drawText(img, titleFace, palette.text, box.Max.X+12, padding+20, "LibreSpeed")
+	drawText(img, subtitleFace, palette.muted, box.Max.X+12, padding+39, text.subtitle)
 
 	latency, _ := parseLatency(record.Extra)
 	loaded := func(s *LatencyStats) []tileRow {
@@ -231,9 +217,9 @@ func renderResult(record *schema.TelemetryData, isp string, text imageText, pale
 		pingLabel, pingValue, jitterLabel = text.idleLatency, latencyText(latency.Idle.Avg, text.decimal), text.idleJitter
 	}
 	top += 116 + tileGap
-	palette.smallTile(img, image.Rect(padding, top, padding+tileW, top+60), iconPing, palette.ping,
+	palette.smallTile(img, image.Rect(padding, top, padding+tileW, top+60), iconPing,
 		pingLabel, pingValue, text.ms)
-	palette.smallTile(img, image.Rect(padding+tileW+tileGap, top, canvasWidth-padding, top+60), iconJitter, palette.jitter,
+	palette.smallTile(img, image.Rect(padding+tileW+tileGap, top, canvasWidth-padding, top+60), iconJitter,
 		jitterLabel, formatImageValue(record.Jitter, text.decimal), text.ms)
 
 	baseline := canvasHeight - padding + 2
@@ -252,22 +238,9 @@ func renderResult(record *schema.TelemetryData, isp string, text imageText, pale
 
 func (palette *resultPalette) paintBackground(img *image.RGBA) {
 	full := image.Rect(0, 0, canvasWidth, canvasHeight)
-	clip := roundRect(full, 20)
+	clip := roundRect(full, 12)
 	paint(img, full, palette.background, clip)
-	upper := image.Rect(0, 0, canvasWidth, 160)
-	paint(img, upper, palette.glow, func(x, y float64) float64 {
-		dx := (x/imageScale - canvasWidth/2) / 430
-		dy := (y/imageScale + 50) / 210
-		return clip(x, y) * clamp01(1-dx*dx-dy*dy)
-	})
-	for y := 12; y < upper.Max.Y; y += 22 {
-		faded := withAlpha(palette.dots, uint8(int(palette.dots.A)*(upper.Max.Y-y)/upper.Max.Y))
-		for x := 13; x < upper.Max.X-12; x += 22 {
-			dot := image.Rect(x, y, x+2, y+2)
-			paint(img, dot, faded, roundRect(dot, 1))
-		}
-	}
-	paint(img, full, palette.border, ring(clip, roundRect(full.Inset(1), 19)))
+	paint(img, full, palette.border, ring(clip, roundRect(full.Inset(1), 11)))
 }
 
 type tileRow struct {
@@ -277,8 +250,8 @@ type tileRow struct {
 // Put the latency rows above the speed's baseline so long values fit below them.
 var bigTileRowBaselines = []int{54, 72}
 
-func (palette *resultPalette) bigTile(img *image.RGBA, r image.Rectangle, icon [][]point, c metricColor, label, value, unit string, rows []tileRow) {
-	box := palette.paintTile(img, r, icon, c)
+func (palette *resultPalette) bigTile(img *image.RGBA, r image.Rectangle, icon [][]point, series color.NRGBA, label, value, unit string, rows []tileRow) {
+	box := palette.paintTile(img, r, icon)
 	drawText(img, labelFace, palette.muted, box.Max.X+10, box.Min.Y+19, label)
 
 	x := drawText(img, valueFace, palette.text, r.Min.X+16, r.Min.Y+86, value)
@@ -302,14 +275,14 @@ func (palette *resultPalette) bigTile(img *image.RGBA, r image.Rectangle, icon [
 
 	// Match the finished progress bar on the test page.
 	bar := image.Rect(r.Min.X+16, r.Max.Y-16, r.Max.X-16, r.Max.Y-12)
-	paint(img, bar, palette.inset, roundRect(bar, 2))
+	paint(img, bar, palette.border, roundRect(bar, 2))
 	if value != "--" {
-		paint(img, bar, c.series, roundRect(bar, 2))
+		paint(img, bar, series, roundRect(bar, 2))
 	}
 }
 
-func (palette *resultPalette) smallTile(img *image.RGBA, r image.Rectangle, icon [][]point, c metricColor, label, value, unit string) {
-	box := palette.paintTile(img, r, icon, c)
+func (palette *resultPalette) smallTile(img *image.RGBA, r image.Rectangle, icon [][]point, label, value, unit string) {
+	box := palette.paintTile(img, r, icon)
 
 	baseline := r.Min.Y + 38
 	unitWidth := 0
@@ -324,24 +297,18 @@ func (palette *resultPalette) smallTile(img *image.RGBA, r image.Rectangle, icon
 	}
 }
 
-func (palette *resultPalette) paintTile(img *image.RGBA, r image.Rectangle, icon [][]point, c metricColor) image.Rectangle {
+func (palette *resultPalette) paintTile(img *image.RGBA, r image.Rectangle, icon [][]point) image.Rectangle {
 	clip := roundRect(r, 12)
 	paint(img, r, palette.card, clip)
 	paint(img, r, palette.border, ring(clip, roundRect(r.Inset(1), 11)))
 
 	box := image.Rect(0, 0, 28, 28).Add(r.Min.Add(image.Pt(16, 16)))
-	paint(img, box, withAlpha(c.series, 0x24), roundRect(box, 8))
-	drawIcon(img, box, 16, icon, c.icon)
+	drawIcon(img, box, 18, icon, palette.muted)
 	return box
 }
 
 func rgb(hex uint32) color.NRGBA {
 	return color.NRGBA{R: uint8(hex >> 16), G: uint8(hex >> 8), B: uint8(hex), A: 0xff}
-}
-
-func withAlpha(c color.NRGBA, a uint8) color.NRGBA {
-	c.A = a
-	return c
 }
 
 // toPixels converts a rectangle in points to image pixels
