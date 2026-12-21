@@ -128,7 +128,7 @@ With Make installed, you can also use these commands from the project root.
 | --- | --- |
 | `make build` | Builds `./speedtest-backend`. |
 | `make run` | Builds and starts the server with `settings.toml`. Use `make run ARGS="-c path/to/settings.toml"` to choose another file. |
-| `make clean` | Removes only `./speedtest-backend`. |
+| `make clean` | Deletes `./speedtest-backend` and all of `dist/`, including local releases, signatures and notes. |
 | `make screens` | Replaces the four PNGs in `docs/screenshots/` using sample data and the latest reachable version tag. Requires Node.js and Chromium. |
 
 `scripts/build-release.sh` writes the six release archives and `SHA256SUMS` to `dist/`. The
