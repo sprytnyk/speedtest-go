@@ -74,9 +74,10 @@ gh run list --branch vX.Y.Z --event push --json databaseId,workflowName,headSha,
 
 Use the **Release builds** run ID for `RUN_ID` and a new empty scratch
 directory for `CI_DIR`. Download with approval. Never run the downloaded
-binaries. Expect exactly the same 13 archives in both directories, ten
-`.tar.gz` and three `.zip`, plus `SHA256SUMS`. Check that every file is
-regular and the manifest lists exactly those archive names for this version.
+binaries. Expect six archives and `SHA256SUMS` in each directory. Linux
+and macOS (`darwin`) use `.tar.gz` and Windows uses `.zip`, each for
+`amd64` and `arm64`. Check that every file is regular and the manifest
+lists exactly those six archive names for this version.
 
 ```sh
 gh run download RUN_ID -n speedtest-go_X.Y.Z -D CI_DIR
@@ -117,6 +118,6 @@ gh release create vX.Y.Z --verify-tag --title 'librespeed-go vX.Y.Z' \
 gh release view vX.Y.Z --json url,isDraft,assets
 ```
 
-Verify the draft status and all 15 assets. Report the version, commit,
+Verify the draft status and all eight assets. Report the version, commit,
 CI results, signatures, checksum comparison, local directory, release URL
 if published and any skipped checks.

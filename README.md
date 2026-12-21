@@ -60,6 +60,9 @@ The pages work in current versions of Firefox, Chrome, Edge and Safari, on deskt
 
 ### Prebuilt binaries
 
+Release archives are available for Linux, macOS and Windows on amd64 and arm64.
+For other platforms, [build from source](#from-source).
+
 1. Download the archive for your platform from the [releases](https://github.com/sprytnyk/speedtest-go/releases/)
    page and unpack it.
 2. Edit `settings.toml` (see [Configuration](#configuration)).
@@ -119,7 +122,7 @@ go build -ldflags "-w -s -X main.version=$(git describe --tags)" -trimpath -o sp
 The binary embeds the web UI from `web/assets`, so you only copy `speedtest-backend` and `settings.toml` to the
 server.
 
-`scripts/build-release.sh` builds the release archives and their `SHA256SUMS` for every platform into `dist/`. The
+`scripts/build-release.sh` writes the six release archives and `SHA256SUMS` to `dist/`. The
 *Release builds* workflow runs it for every version tag, and you can start it from the Actions tab for any branch. It
 keeps the archives as a downloadable artifact of the run. The builds are reproducible, so the same commit gives the
 same checksums on any machine with the same Go toolchain.

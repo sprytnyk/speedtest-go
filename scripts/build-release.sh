@@ -13,8 +13,7 @@ OUT=$(mkdir -p "${1:-dist}" && cd "${1:-dist}" && pwd)
 VERSION=${2:-$(git describe --tags --always --dirty)}
 VERSION=${VERSION#v}
 MTIME=@${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct)}
-TARGETS="linux/386 linux/amd64 linux/arm/5 linux/arm/6 linux/arm/7 linux/arm64
-  windows/386 windows/amd64 windows/arm64 darwin/amd64 darwin/arm64 freebsd/amd64 freebsd/arm64"
+TARGETS="linux/amd64 linux/arm64 windows/amd64 windows/arm64 darwin/amd64 darwin/arm64"
 FILES="README.md LICENSE settings.toml"
 
 export CGO_ENABLED=0 TZ=UTC
@@ -23,14 +22,14 @@ trap 'rm -rf "$STAGE"' EXIT
 
 go version
 for target in $TARGETS; do
-  IFS=/ read -r os arch arm <<< "$target"
-  name=speedtest-go_${VERSION}_${os}_${arch}${arm:+v$arm}
+  IFS=/ read -r os arch <<< "$target"
+  name=speedtest-go_${VERSION}_${os}_${arch}
   bin=speedtest-backend
   [ "$os" = windows ] && bin=$bin.exe
   dir=$STAGE/$name
   mkdir "$dir"
 
-  GOOS=$os GOARCH=$arch GOARM=$arm go build -trimpath -buildvcs=false \
+  GOOS=$os GOARCH=$arch go build -trimpath -buildvcs=false \
     -ldflags "-w -s -X main.version=$VERSION" -o "$dir/$bin" .
   # shellcheck disable=SC2086
   cp $FILES "$dir/"
