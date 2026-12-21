@@ -122,6 +122,15 @@ go build -ldflags "-w -s -X main.version=$(git describe --tags)" -trimpath -o sp
 The binary embeds the web UI from `web/assets`, so you only copy `speedtest-backend` and `settings.toml` to the
 server.
 
+With Make installed, you can also use these commands from the project root.
+
+| Command | What it does |
+| --- | --- |
+| `make build` | Builds `./speedtest-backend`. |
+| `make run` | Builds and starts the server with `settings.toml`. Use `make run ARGS="-c path/to/settings.toml"` to choose another file. |
+| `make clean` | Removes only `./speedtest-backend`. |
+| `make screens` | Replaces the four PNGs in `docs/screenshots/` using sample data and the latest reachable version tag. Requires Node.js and Chromium. |
+
 `scripts/build-release.sh` writes the six release archives and `SHA256SUMS` to `dist/`. The
 *Release builds* workflow runs it for every version tag, and you can start it from the Actions tab for any branch. It
 keeps the archives as a downloadable artifact of the run. The builds are reproducible, so the same commit gives the
