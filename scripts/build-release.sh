@@ -21,6 +21,7 @@ STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 
 go version
+host="$(go env GOHOSTOS)/$(go env GOHOSTARCH)"
 for target in $TARGETS; do
   IFS=/ read -r os arch <<< "$target"
   name=speedtest-go_${VERSION}_${os}_${arch}
@@ -31,6 +32,13 @@ for target in $TARGETS; do
 
   GOOS=$os GOARCH=$arch go build -trimpath -buildvcs=false \
     -ldflags "-w -s -X main.version=$VERSION" -o "$dir/$bin" .
+  if [ "$target" = "$host" ]; then
+    actual=$("$dir/$bin" -version)
+    if [ "$actual" != "speedtest-go $VERSION" ]; then
+      echo "$name: expected 'speedtest-go $VERSION', got '$actual'" >&2
+      exit 1
+    fi
+  fi
   # shellcheck disable=SC2086
   cp $FILES "$dir/"
   # the same modes and dates whatever the umask and checkout time
