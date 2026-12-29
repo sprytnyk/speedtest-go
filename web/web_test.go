@@ -58,6 +58,25 @@ func TestRoutesWithSlash(t *testing.T) {
 	}
 }
 
+func TestTimingAllowOrigin(t *testing.T) {
+	router := newRouter(&config.Config{BaseURL: "/speedtest"})
+	for _, tc := range []struct{ method, path, want string }{
+		{"GET", "/empty", "*"},
+		{"POST", "/backend/empty.php/?cors=true", "*"},
+		{"GET", "/garbage.php?ckSize=1", "*"},
+		{"GET", "/backend/getIP/", "*"},
+		{"GET", "/version", ""},
+	} {
+		req := httptest.NewRequest(tc.method, "/speedtest"+tc.path, nil)
+		req.Header.Set("Origin", "https://example.org")
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, req)
+		if got := w.Result().Header.Get("Timing-Allow-Origin"); w.Code != http.StatusOK || got != tc.want {
+			t.Errorf("%s %s: status %d, Timing-Allow-Origin %q, want 200 and %q", tc.method, tc.path, w.Code, got, tc.want)
+		}
+	}
+}
+
 func TestStabilityPage(t *testing.T) {
 	for _, baseURL := range []string{"", "/speedtest"} {
 		r := newRouter(&config.Config{BaseURL: baseURL})

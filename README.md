@@ -176,7 +176,8 @@ To let users choose between test servers, put a `server-list.json` into your `as
 ```
 
 The page pings every server and selects the closest. Without the file, the test runs against the server that
-serves the page.
+serves the page. The `empty`, `garbage` and `getIP` endpoints send `Timing-Allow-Origin: *` so the browser can
+read detailed timings even when the page and the test server are on different origins.
 
 ## Getting accurate results
 
