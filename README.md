@@ -138,7 +138,7 @@ same checksums on any machine with the same Go toolchain.
 
 ## Configuration
 
-The server reads its settings from `settings.toml`. The file in this repository lists every key with a comment. An
+The server reads its settings from `settings.toml`. The file in this repository lists every key. An
 environment variable named `SPEEDTEST_` plus the key in capitals, such as `SPEEDTEST_LISTEN_PORT=8080`, overrides
 the key in the file.
 
@@ -147,6 +147,8 @@ the key in the file.
 | `bind_address`, `listen_port` | Where to listen. An empty address listens on all interfaces; the port defaults to 8989. |
 | `url_base` | Path prefix when the test is served below the site root, such as `/librespeed`. |
 | `proxyprotocol_port` | Extra port that expects the PROXY protocol, `0` to disable. |
+| `trusted_proxies` | IP addresses or CIDR ranges of [reverse proxies](#behind-a-reverse-proxy) that can report the client's IP. Defaults to `[]`. |
+| `trusted_proxy_header` | Which header to read from those proxies. Defaults to `X-Forwarded-For`. |
 | `assets_path` | Directory with your own copy of the web UI. When it is empty or missing, the server uses the built-in UI. |
 | `ip_lookup_url` | ISP lookup API, see [ISP lookup and privacy](#isp-lookup-and-privacy). |
 | `database_type` | Where results are stored: `none`, `memory`, `bolt`, `sqlite`, `mysql`, `postgresql` or `mssql`. |
@@ -155,6 +157,29 @@ the key in the file.
 | `statistics_password` | Password of the statistics page. The page stays locked while it is `PASSWORD` or empty. |
 | `redact_ip_addresses` | Store results without the client's IP address and hostname. |
 | `enable_tls`, `tls_cert_file`, `tls_key_file` | Serve HTTPS directly. The server always uses HTTP/1.1. |
+
+### Behind a reverse proxy
+
+> [!IMPORTANT]
+> When upgrading, add your reverse proxy to `trusted_proxies`. With the default empty list, the server ignores
+> forwarding headers and uses the proxy's IP for ISP lookups and stored results.
+
+If the proxy connects over IPv4 loopback and sets `X-Real-IP` to the client's address, use these settings.
+
+```toml
+trusted_proxies = ["127.0.0.1"]
+trusted_proxy_header = "X-Real-IP"
+```
+
+For `X-Forwarded-For`, list each proxy you control in `trusted_proxies`. Each proxy must append the IP of the
+client or proxy that connected to it. The server reads the chain from right to left and uses the first address
+outside the trusted list.
+
+For `X-Real-IP`, `Client-IP` or `CF-Connecting-IPv6`, the proxy must overwrite the selected header on every
+request. The server reads only that header. If it is missing or invalid, the server uses the connection address.
+
+In Docker, separate multiple addresses or ranges with commas in `SPEEDTEST_TRUSTED_PROXIES`. Set
+`SPEEDTEST_TRUSTED_PROXY_HEADER` to select the header.
 
 ### Multiple servers
 
@@ -325,8 +350,8 @@ Open stored tests at these URLs.
 
 The client's ISP and country come from the API set in `ip_lookup_url`. Without the key, there are no lookups. The
 server sends only the client's IP address, with no API key, cookies or other identifiers. It never sends private or
-special addresses, such as CGNAT and IPv6 ULA ranges. It takes the client IP from the connection, or from the
-`X-Forwarded-For`, `X-Real-IP`, `Client-IP` and `CF-Connecting-IPv6` headers when a proxy sets them.
+special addresses, such as CGNAT and IPv6 ULA ranges. It takes the client IP from the connection unless you
+configure a [trusted reverse proxy](#behind-a-reverse-proxy).
 
 * To use another API, point `ip_lookup_url` at it. The server replaces `{ip}` in the URL with the client's IP, and
   the response must be JSON with `ip`, `city`, `country`, `iso_code` and `org` fields.

@@ -53,7 +53,6 @@ func ListenAndServe(conf *config.Config) error {
 // newRouter sets up the middleware and every route the server answers.
 func newRouter(conf *config.Config) *chi.Mux {
 	r := chi.NewRouter()
-	r.Use(middleware.RealIP)
 	r.Use(middleware.GetHead)
 
 	cs := cors.New(cors.Options{
@@ -90,10 +89,13 @@ func newRouter(conf *config.Config) *chi.Mux {
 	}
 
 	r.Get(conf.BaseURL+"/*", pages(assetFS, conf.BaseURL))
+	ipHandler := func(w http.ResponseWriter, r *http.Request) {
+		getIP(w, r, conf.ClientIP.Resolve(r))
+	}
 	for _, prefix := range []string{conf.BaseURL, conf.BaseURL + "/backend"} {
 		withSlash(r.HandleFunc, prefix+"/empty", empty)
 		withSlash(r.Get, prefix+"/garbage", garbage)
-		withSlash(r.Get, prefix+"/getIP", getIP)
+		withSlash(r.Get, prefix+"/getIP", ipHandler)
 		withSlash(r.Get, prefix+"/results", results.DrawPNG)
 		withSlash(r.Post, prefix+"/results/telemetry", results.Record)
 		withSlash(r.Get, prefix+"/results/json", results.JSONResult)
@@ -103,7 +105,7 @@ func newRouter(conf *config.Config) *chi.Mux {
 		// PHP frontend default values compatibility
 		withSlash(r.HandleFunc, prefix+"/empty.php", empty)
 		withSlash(r.Get, prefix+"/garbage.php", garbage)
-		withSlash(r.Get, prefix+"/getIP.php", getIP)
+		withSlash(r.Get, prefix+"/getIP.php", ipHandler)
 		withSlash(r.Post, prefix+"/results/telemetry.php", results.Record)
 		withSlash(r.HandleFunc, prefix+"/stats.php", results.Stats)
 		withSlash(r.Get, prefix+"/results/json.php", results.JSONResult)
@@ -220,10 +222,8 @@ func versionInfo(w http.ResponseWriter, r *http.Request) {
 	}{config.Version, config.VersionLabel(), config.ReleaseURL()})
 }
 
-func getIP(w http.ResponseWriter, r *http.Request) {
+func getIP(w http.ResponseWriter, r *http.Request, clientIP string) {
 	var ret results.Result
-
-	clientIP := getClientIP(r)
 
 	// Add anti-cache headers matching PHP behavior
 	w.Header().Set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0, s-maxage=0")
@@ -245,7 +245,7 @@ func getIP(w http.ResponseWriter, r *http.Request) {
 
 	ret.ProcessedString = clientIP
 
-	if getISPInfo {
+	if getISPInfo && clientIP != "" {
 		ispInfo := lookupISPInfo(clientIP)
 		ret.RawISPInfo = ispInfo
 

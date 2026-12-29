@@ -1,58 +1,6 @@
 package web
 
-import (
-	"net"
-	"net/http"
-	"net/netip"
-	"strings"
-)
-
-// normalizeCandidateIP validates and normalizes an IP address candidate
-// from a request header. It trims whitespace, takes the first comma-separated
-// token (for XFF-like headers that may contain a chain), and validates.
-func normalizeCandidateIP(raw string, ipv6 bool) string {
-	ip := strings.TrimSpace(raw)
-	// For XFF-like values, take the first address before a comma
-	if idx := strings.Index(ip, ","); idx != -1 {
-		ip = strings.TrimSpace(ip[:idx])
-	}
-	parsed := net.ParseIP(ip)
-	if parsed == nil || (ipv6 && parsed.To4() != nil) {
-		return ""
-	}
-	return strings.TrimPrefix(ip, "::ffff:")
-}
-
-// getClientIP extracts the real client IP from the request using the following
-// priority chain, mirroring the PHP getIP_util.php behavior:
-//
-//  1. CF-Connecting-IPv6 (Cloudflare, must be a valid IPv6)
-//  2. Client-IP
-//  3. X-Real-IP
-//  4. X-Forwarded-For (first address in the chain)
-//  5. RemoteAddr (fallback)
-func getClientIP(r *http.Request) string {
-	if ip := normalizeCandidateIP(r.Header.Get("CF-Connecting-IPv6"), true); ip != "" {
-		return ip
-	}
-
-	for _, header := range []string{"Client-IP", "X-Real-IP", "X-Forwarded-For"} {
-		if ip := normalizeCandidateIP(r.Header.Get(header), false); ip != "" {
-			return ip
-		}
-	}
-
-	ip, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		// RemoteAddr may not have a port in some environments
-		ip = r.RemoteAddr
-	}
-	if parsed := net.ParseIP(ip); parsed != nil {
-		return strings.TrimPrefix(ip, "::ffff:")
-	}
-
-	return ""
-}
+import "net/netip"
 
 // specialRanges lists private and special-purpose ranges, mirroring the PHP
 // getLocalOrPrivateIpInfo() function. Addresses in these ranges are never sent

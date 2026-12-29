@@ -6,6 +6,8 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/librespeed/speedtest-go/internal/clientip"
+
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/viper"
 )
@@ -15,6 +17,8 @@ type Config struct {
 	Port              string `mapstructure:"listen_port"`
 	BaseURL           string `mapstructure:"url_base"`
 	ProxyProtocolPort string `mapstructure:"proxyprotocol_port"`
+
+	ClientIP clientip.Resolver `mapstructure:"-"`
 
 	StatsPassword string `mapstructure:"statistics_password"`
 	RedactIP      bool   `mapstructure:"redact_ip_addresses"`
@@ -83,6 +87,8 @@ func init() {
 	viper.SetDefault("listen_port", "8989")
 	viper.SetDefault("url_base", "")
 	viper.SetDefault("proxyprotocol_port", "0")
+	viper.SetDefault("trusted_proxies", []string{})
+	viper.SetDefault("trusted_proxy_header", "X-Forwarded-For")
 	viper.SetDefault("statistics_password", "PASSWORD")
 	viper.SetDefault("redact_ip_addresses", false)
 	viper.SetDefault("assets_path", "")
@@ -120,6 +126,16 @@ func Load(configPath string) Config {
 	if err := viper.Unmarshal(&conf); err != nil {
 		log.Fatalf("Error parsing config: %s", err)
 	}
+
+	var proxies []string
+	if err := viper.UnmarshalKey("trusted_proxies", &proxies); err != nil {
+		log.Fatalf("Error parsing trusted_proxies: %s", err)
+	}
+	resolver, err := clientip.New(proxies, viper.GetString("trusted_proxy_header"))
+	if err != nil {
+		log.Fatalf("Error parsing config: %s", err)
+	}
+	conf.ClientIP = resolver
 
 	// ID obfuscation was removed: test IDs are random, so it only hid part of
 	// the test's time, which the JSON result shows anyway

@@ -5,7 +5,6 @@ import (
 	"errors"
 	"io"
 	"mime/multipart"
-	"net"
 	"net/http"
 	"regexp"
 	"time"
@@ -80,12 +79,7 @@ func Record(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// RealIP middleware replaces RemoteAddr with a bare IP (no port) when a
-	// forwarding header is present
-	ipAddr, _, err := net.SplitHostPort(r.RemoteAddr)
-	if err != nil {
-		ipAddr = r.RemoteAddr
-	}
+	ipAddr := conf.ClientIP.Resolve(r)
 	userAgent := r.UserAgent()
 	language := r.Header.Get("Accept-Language")
 

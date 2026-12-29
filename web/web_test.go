@@ -77,6 +77,59 @@ func TestTimingAllowOrigin(t *testing.T) {
 	}
 }
 
+func TestClientIP(t *testing.T) {
+	for _, tc := range []struct {
+		name, settings, env, remote, want string
+	}{
+		{"direct", "", "", "192.0.2.10:443", "192.0.2.10"},
+		{"untrusted", `trusted_proxies=["127.0.0.1"]`, "", "192.0.2.10:443", "192.0.2.10"},
+		{"local proxy", "trusted_proxies=[\"127.0.0.1\"]\ntrusted_proxy_header=\"X-Real-IP\"", "", "127.0.0.1:443", "198.51.100.4"},
+		{"proxy chain", `trusted_proxies=["127.0.0.1","192.0.2.0/24"]`, "", "127.0.0.1:443", "203.0.113.8"},
+		{"environment", `trusted_proxies=[]`, "127.0.0.1,192.0.2.0/24", "127.0.0.1:443", "203.0.113.8"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("SPEEDTEST_TRUSTED_PROXIES", tc.env)
+			t.Setenv("SPEEDTEST_TRUSTED_PROXY_HEADER", "")
+			path := filepath.Join(t.TempDir(), "settings.toml")
+			if err := os.WriteFile(path, []byte("database_type=\"memory\"\n"+tc.settings), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			conf := config.Load(path)
+			database.SetDBInfo(&conf)
+			router := newRouter(&conf)
+			request := func(method, path string) string {
+				req := httptest.NewRequest(method, path, nil)
+				req.RemoteAddr = tc.remote
+				req.Header.Set("X-Forwarded-For", "203.0.113.8, 192.0.2.9")
+				req.Header.Set("X-Real-IP", "198.51.100.4")
+				req.Header.Set("Client-IP", "198.51.100.5")
+				req.Header.Set("CF-Connecting-IPv6", "2001:db8::5")
+				w := httptest.NewRecorder()
+				router.ServeHTTP(w, req)
+				if w.Code != http.StatusOK {
+					t.Fatalf("%s: status %d", path, w.Code)
+				}
+				return w.Body.String()
+			}
+			var result results.Result
+			if err := json.Unmarshal([]byte(request("GET", "/backend/getIP.php")), &result); err != nil {
+				t.Fatal(err)
+			}
+			if result.ProcessedString != tc.want {
+				t.Errorf("getIP returned %q, want %q", result.ProcessedString, tc.want)
+			}
+			id := strings.TrimPrefix(request("POST", "/results/telemetry"), "id ")
+			record, err := database.DB.FetchByUUID(id)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if record.IPAddress != tc.want {
+				t.Errorf("stored %q, want %q", record.IPAddress, tc.want)
+			}
+		})
+	}
+}
+
 func TestStabilityPage(t *testing.T) {
 	for _, baseURL := range []string{"", "/speedtest"} {
 		r := newRouter(&config.Config{BaseURL: baseURL})
