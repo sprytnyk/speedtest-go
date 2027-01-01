@@ -63,18 +63,40 @@ The pages work in current versions of Firefox, Chrome, Edge and Safari, on deskt
 Release archives are available for Linux, macOS and Windows on amd64 and arm64.
 For other platforms, [build from source](#from-source).
 
-1. Download the archive for your platform from the [releases](https://github.com/sprytnyk/speedtest-go/releases/)
-   page and unpack it.
-2. Edit `settings.toml` (see [Configuration](#configuration)).
-3. Run `./speedtest-backend`. It reads `settings.toml` from the current directory, or the file given with
-   `-c /path/to/settings.toml`. `./speedtest-backend -version` prints the version.
+Download the archive for your platform from the [latest release](https://github.com/sprytnyk/speedtest-go/releases/latest).
+On macOS, choose `darwin_arm64` for Apple silicon or `darwin_amd64` for Intel.
+
+<details>
+<summary>Verify a download</summary>
+
+Save `SHA256SUMS` and `SHA256SUMS.asc` from the same release beside the
+archive. With the signing key in your GnuPG keyring, run this command in
+that directory using GNU `sha256sum`.
+
+```sh
+gpg --verify SHA256SUMS.asc SHA256SUMS && sha256sum --ignore-missing -c SHA256SUMS
+```
+
+</details>
+
+1. Unpack the archive and edit [`settings.toml`](#configuration).
+2. Run `./speedtest-backend` on Linux or macOS, or `.\speedtest-backend.exe` in Windows PowerShell.
+
+The server reads `settings.toml` from the current directory. Use `-c /path/to/settings.toml`
+to choose another file or `-version` to print the version.
 
 The test is then served at `http://<host>:8989/`.
 
 ### Docker
 
 Every release publishes images for `linux/amd64`, `linux/arm64`, `linux/arm/v7` and `linux/386` to the GitHub
-Container Registry, tagged with the version, such as `v3.1.0`, and with `latest`:
+Container Registry. To download a specific release, replace `vX.Y.Z` with its tag.
+
+```sh
+docker pull ghcr.io/sprytnyk/speedtest-go:vX.Y.Z
+```
+
+To run the latest release, use the `latest` tag.
 
 ```
 docker run -d -p 8989:8989 ghcr.io/sprytnyk/speedtest-go:latest
